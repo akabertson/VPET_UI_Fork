@@ -1,6 +1,6 @@
 [submodule "VPET_Unity2/Assets/TRACER"]
 	path = VPET_Unity2/Assets/TRACER
-	url = https://github.com/FilmakademieRnd/TRACER.git
+	url = https://github.com/akabertson/TRACER_UI_Fork.git
 [submodule "DataHub"]
 	path = DataHub
 	url = https://github.com/FilmakademieRnd/DataHub.git
