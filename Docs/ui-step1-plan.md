@@ -2,7 +2,7 @@
 
 **Teil von:** Variante C, Stufe 1 (entspricht Variante A). Hintergrund: `Docs/ui-architecture-evaluation.md`
 **Code-Basis:** TRACER, Commit `d2f8e16`. Alle Pfade sind relativ zum TRACER-Repo.
-**Unity:** 2022.3.62f3 (C# 9)
+**Unity:** Unity 6.3 LTS. Packages u. a. uGUI (enthält in Unity 6 auch TextMeshPro), Input System, Burst, Splines. Details in Abschnitt 1a.
 
 ---
 
@@ -20,6 +20,20 @@ Leitplanken:
 4. **Views setzen nur Inhalt** (Text, Wert, Aktion, Icon) und **nie** Farbe, Schrift oder Layout. Das Aussehen machen ausschließlich die `Themed*`-Komponenten und das Prefab selbst.
 5. **Kein `Find`/`GetChild` in neuem Code.** Prefab-Teile werden über Inspector-Referenzen innerhalb des Prefabs angesprochen.
 6. **Bekannte Eigenheiten des alten Codes werden 1:1 übernommen** und nicht nebenbei „repariert“ (siehe Abschnitt 8). Ausnahme ist die Wert-Aktualisierung, die neue Views automatisch richtig machen.
+
+### 1a. Umgebung und was daraus folgt
+
+- **Unity 6.3 LTS** ist die Zielversion. Die Unity-Version und die Packages liegen **nicht** im Repository. Die Datei `VPET_Unity2/ProjectSettings/ProjectVersion.txt` im VPET-Fork ist veraltet (2022.3) und wird **ignoriert**.
+- **Sprachstand:** C# 9 [Annahme: Unity 6 nutzt weiterhin C# 9 / .NET Standard 2.1]. Keine neueren Sprachfeatures (z. B. `required`, Primary Constructors für Klassen, Collection Expressions).
+- **TextMeshPro** ist in Unity 6 Teil des uGUI-Packages. Der Namespace bleibt `TMPro`. [Annahme] Die bestehenden asmdef-Referenzen funktionieren heute bereits. Step 1 legt alle neuen Dateien in die bestehende `MenuCreatorModuleAssembly` und **ändert keine asmdef**.
+- **Keine veralteten APIs in neuem Code:**
+  - `TMP_Text.textWrappingMode` statt `enableWordWrapping`
+  - `Object.FindObjectsByType` / `FindAnyObjectByType` statt `FindObjectsOfType` / `FindObjectOfType`
+
+  Der alte Code im `LegacyElementBuilder` wird trotzdem **unverändert** verschoben. Er nutzt z. B. `enableWordWrapping` (TEXTSECTION). Mögliche Compiler-Warnungen dort sind bekannt und kein Grund für Änderungen in Step 1.
+- **Input System:** Klicks auf UI laufen über das EventSystem (`IPointerClickHandler`, `Button.onClick`). Das gilt unabhängig davon, ob das alte oder das neue Input-Modul aktiv ist. Step 1 berührt den Input nicht.
+- **Burst und Splines** spielen für Step 1 keine Rolle.
+- **Package-Quellcode ist nicht im Repo.** Wer ohne Unity Code schreibt, kann die APIs von uGUI und TMP nicht nachlesen. Er nutzt daher nur gängige, stabile APIs (`Button`, `Toggle`, `TMP_InputField`, `TMP_Dropdown`, `ScrollRect`, `LayoutGroup`, `Graphic.color`, `Selectable.colors`) und markiert jede Stelle, an der er unsicher ist.
 
 ---
 
