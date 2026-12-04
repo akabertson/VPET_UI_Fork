@@ -1,0 +1,29 @@
+# UI-Umbau: Backlog
+
+Gesammelte Punkte, die bewusst **nicht** im laufenden Schritt erledigt werden. Jede Änderung an dieser Datei wird unten im Changelog mit Datum festgehalten.
+
+**Status:** offen · geplant (Schritt angegeben) · erledigt · verworfen
+**Code-Repo:** `akabertson/TRACER_UI_Fork`. Pfade relativ zu `Modules/UIManagerModules/MenuCreatorModule/`.
+
+| ID | Thema | Beschreibung | Herkunft | Status |
+|---|---|---|---|---|
+| B-01 | Farbwähler als Popup | Runder Farbwähler mit Farbfeld als Popup (Szenario 5). Heute wird COLOR über `VectorInputView` als 4 Zahlenfelder dargestellt. Braucht einen Popup-Host (Szenario 4) und eine eigene Kreis-Interaktion. Der vorhandene `ColorSelect` aus `UICreator2DModule` kann als Vorlage dienen. | Step-1-Abschluss | offen |
+| B-02 | Zahlen-Eingabe kulturabhängig | `float.Parse` ohne `CultureInfo` in Legacy, `NumberInputView` und `VectorInputView`. Ob Komma oder Punkt als Dezimaltrenner gilt, hängt von der Systemsprache ab. | Plan Step 1, Abschnitt 8 | offen |
+| B-03 | COLOR-Clamp 0–255 | Die COLOR-Felder werden auf 0–255 begrenzt, Unity-Farben liegen bei 0–1. Wahrscheinlich ein Fehler. | Plan Step 1, Abschnitt 8 | offen |
+| B-04 | RPC-Erkennung | Erkannt wird nur `typeof(RPCParameter<int>)`, die Unterklasse `RPCParameter` nicht (`MenuElementPrefabKey.FromItem`). | Plan Step 1, Abschnitt 8 | offen |
+| B-05 | Validator meldet optionale Referenzen | `MenuPrefabCatalogValidator` meldet auch absichtlich leere Felder (z. B. `VectorInputView.m_fieldContainer`, `RpcButtonView.m_icon`). Vorschlag: ein Attribut für optionale Referenzen, das der Validator überspringt. | Step-1-Abschluss | offen |
+| B-06 | Prefab-Benennung | Neue Prefabs heißen `MenuPanel_(hSplit)`, `MenuPanel_(vSplit)`, `MenuNumberInputField_(VectorField)`, der Plan nennt `MenuHSplit`, `MenuVSplit`, `MenuVectorField`. Vor Stufe 2, in der die Designerin eigene Prefabs anlegt, eine Namensregel festlegen. | Step-1-Abschluss | offen |
+| B-07 | Scroll-Inhalt sauber lösen | Die vSplit-Variante hat einen `ContentSizeFitter`, damit Scroll-Menüs bis zum Ende scrollen. Nebenwirkungen: Start vertikal mittig, und der Fitter steckt auch in verschachtelten vSplits (Unity-Warnung bei Layout-Group im Parent). Ziel: ein fester Scroll-Content im Menü-Rahmen mit eigenem Fitter (oben verankert). vSplit wieder ohne Fitter. | Step-1-Abschluss | geplant (Step 2) |
+| B-08 | Legacy entfernen | `LegacyElementBuilder`, `forceLegacy` und alte Codepfade löschen, sobald der Katalog alle Keys abdeckt. | Plan Step 1, Abschnitt 7 | geplant (nach der Deadline) |
+| B-09 | Theme-Komponenten teilen | Die `Themed*`-Komponenten in eine gemeinsame Unity-UI-Assembly verschieben, sobald `MenuSelectorCreatorModule`, `UICreator2DModule` usw. sie nutzen sollen. **Nicht** in den Core. | Plan Step 1, Fallstricke | offen |
+| B-10 | Doppelte Ressourcen-Namen | `Images/button_frame_BG.png` und `Images/button_network.png` gibt es mehrfach in `Resources`. Welche Datei geladen wird, ist zufällig. | Evaluation 1.4 | offen |
+| B-11 | Legacy-Vergleich im Testmenü | `forceLegacy` zur Laufzeit im Katalog-Testmenü umschalten können, um alt und neu direkt nebeneinander zu vergleichen. | Step-1-Abschluss | offen |
+| B-12 | Update-Bug im Legacy-Weg | Der alte Weg aktualisiert pro `ParameterObject` nur den ersten Parameter. Erledigt sich mit B-08. | Evaluation 1.4 | offen |
+
+---
+
+## Changelog
+
+| Datum | Änderung |
+|---|---|
+| 2026-12-04 | Backlog angelegt mit B-01 bis B-12 (aus Evaluation, Plan Step 1 und Step-1-Abschlussdokument). |
