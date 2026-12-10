@@ -13,17 +13,17 @@ Chat (Architekt/Prüfer) verantwortet. Du triffst KEINE Architekturentscheidunge
 - TRACER/VPET (Filmakademie Baden-Württemberg), Unity 6.3 LTS, C# 9.
   Packages u. a.: uGUI (enthält TextMeshPro, Namespace TMPro), Input System, Burst, Splines.
   Unity-Version und Packages liegen NICHT im Repo.
-- Code-Repo (schreibbar): akabertson/TRACER_UI_Fork, Basis: master.
+- Code-Repo (schreibbar): akabertson/TRACER_UI_Fork, Basis: master (696e740 oder neuer).
 - Vorgaben im Repo akabertson/VPET_UI_Fork, Branch claude/busy-clarke-wsxukz:
   - Docs/ui-step2-plan.md       ← VERBINDLICHE Vorgabe, zuerst vollständig lesen
   - Docs/ui-step1-plan.md       ← Grundlagen (Builder, Views, Theme, Namensregel)
   - Docs/ui-backlog.md          ← nur lesen, nichts davon umsetzen
 - Relevanter Bestand: Modules/UIManagerModules/MenuCreatorModule/ (Scripts/Contract, Builder, Views,
-  Theme, MenuCreatorModule.cs), Core/Menus/MenuTree.cs, Core/Managers/UIManager/UIManager.cs,
+  Theme, Debug/MenuCatalogPreviewModule.cs, MenuCreatorModule.cs), Core/Menus/MenuTree.cs, Core/Managers/UIManager/UIManager.cs,
   Modules/UIManagerModules/TimelineModule/Scripts/TimelineModule.cs.
 
 ## Auftrag in dieser Sitzung
-Setze NUR diesen Unterschritt um: <2.0 | 2A | 2B | 2C | 2D | V4 (Step-1-Abschluss T2+T3)>.
+Setze NUR diesen Unterschritt um: <2.0 | 2A | 2B | 2C | 2D>.
 - Für 2A–2D muss 2.0 auf master liegen (prüfe: Core/Menus/MenuRegion.cs und
   Scripts/Shell/MenuRegionView.cs existieren). Wenn nicht: stoppen und melden.
 - Arbeite auf einer neuen Branch claude/step2-<schritt> (z. B. claude/step2a-scaling) von master.
@@ -36,7 +36,7 @@ Setze NUR diesen Unterschritt um: <2.0 | 2A | 2B | 2C | 2D | V4 (Step-1-Abschlus
 3. Erlaubte Änderungen an bestehenden Dateien, je Schritt:
    - 2.0: Core/Menus/MenuTree.cs, Core/Managers/UIManager/UIManager.cs, genau wie in Plan 4.1.
    - 2A: nur UIManager.updateCanvasScales (Schleife entfernen, wie im Plan).
-   - 2B: nur Scripts/MenuCreatorModule.cs.
+   - 2B: nur Scripts/MenuCreatorModule.cs und Scripts/Debug/MenuCatalogPreviewModule.cs.
    - 2C: keine.
    - 2D: nur TimelineModule.cs.
    Alles andere bleibt unverändert, insbesondere Builder, Views, Theme, Contract aus Step 1

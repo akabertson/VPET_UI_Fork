@@ -1,7 +1,7 @@
 # UI-Umbau Step 2: Layout-Shell und mehrere Menüs gleichzeitig
 
 **Teil von:** Variante C. Hintergrund: `Docs/ui-architecture-evaluation.md`, Vorgänger: `Docs/ui-step1-plan.md`, offene Punkte: `Docs/ui-backlog.md`
-**Code-Repo:** `akabertson/TRACER_UI_Fork`, Basis `master` (`ba7b427` oder neuer). Pfade relativ zum Repo-Root.
+**Code-Repo:** `akabertson/TRACER_UI_Fork`, Basis `master` (`696e740` oder neuer). Pfade relativ zum Repo-Root.
 **Unity:** 6.3 LTS, C# 9. Packages u. a. uGUI (inkl. TextMeshPro), Input System, Burst, Splines. Die Unity-Version steht nicht im Repo.
 
 ---
@@ -24,14 +24,22 @@
 4. **Kein `Find`/`GetChild` und keine Namensprüfungen in neuem Code.**
 5. **Noch nicht in Step 2:** Toolbar (`MenuSelectorCreatorModule`), Manipulatoren und Undo/Redo (`UICreator2DModule`), Dialoge und weitere Modul-Canvases bleiben eigenständig. Floating-Fenster weichen nur Menüs der Shell aus, diesen Canvases nicht (Backlog B-14).
 
-## 2. Vorab erledigen (vor 2.0)
+## 2. Stand vor 2.0 (Step-1-Abschluss, geprüft am 10.12.2026 auf `696e740`)
 
-| # | Wer | Aufgabe | Warum |
-|---|---|---|---|
-| V1 | Mensch (Unity) | **Katalog-Pfad korrigieren:** Das Asset liegt jetzt unter `MenuCreatorModule/Resources/DefaultMenuPrefabCatalog.asset`, der Code lädt aber `"MenuCreator/DefaultMenuPrefabCatalog"`. **Empfehlung:** das Asset in den Unterordner `MenuCreatorModule/Resources/MenuCreator/` verschieben. Dieser Ordner gehört zum Modul und ist versioniert, der Code bleibt unverändert. | Sonst wird der Katalog nicht gefunden, und alles läuft still über den alten Weg. Im Log steht dann die Warnung „MenuPrefabCatalog … not found“. |
-| V2 | Mensch (Unity) | Katalog-Eintrag COLOR: `MenuColorPicker` trägt `ImageView`, der bei COLOR nichts anzeigt. Entweder COLOR auf `MenuNumberInputField_(VectorField)` setzen (4 Felder wie bisher) oder den Eintrag entfernen. Dann gilt der alte Weg. | siehe Step-1-Abschluss H2, Backlog B-01 |
-| V3 | Mensch (Unity) | Prüfen, ob ACTION, LIST und INT/`RpcButton` **absichtlich** nicht im Katalog stehen. Sonst eintragen (`MenuButton`, `MenuDropdown`, `MenuButtonList`). | Diese Elemente laufen sonst weiter über den alten Weg. |
-| V4 | Coder | **Step-1-Abschluss nur mit T2 und T3** aus `Docs/ui-step1-closing-prompt.md`. **T1 entfällt**, weil 2B `createMenu` ohnehin neu aufbaut und dort keine Style-Zeilen mehr stehen. | Vermeidet Merge-Konflikte in `MenuCreatorModule.cs`. |
+Alle Vorab-Punkte sind erledigt [Code]. Vor 2.0 ist nichts mehr zu tun.
+
+| # | Punkt | Stand |
+|---|---|---|
+| V1 | Katalog-Pfad | erledigt: `MenuCreatorModule/Resources/MenuCreator/DefaultMenuPrefabCatalog.asset`, passt zum Ladepfad im Code. |
+| V2 | COLOR | erledigt: neuer `ColorInputView` (Farbring + Feld, Shader `TRACER/UI/ColorPicker`) auf `MenuColorPicker`. |
+| V3 | ACTION, LIST, RPC | erledigt: ACTION → `MenuButton`, LIST → `MenuDropdown`, INT/`RpcButton` → `MenuButton Variant (RPC)`. Damit deckt der Katalog **alle** Keys ab. |
+| V4 | Step-1-Abschluss T1–T3 | erledigt, **T1 eingeschlossen** (Style-Zeilen und `Panel_Menu` entfernt). Dazu: Testmenü mit Umschalt-Button und Hervorhebung, `VectorInputView` prüft sein Feld-Prefab, `MenuNumberInputField_(VectorField)` ist durch `MenuVectorInputField` ersetzt. |
+
+**Folgen für Step 2:**
+
+- In `MenuCreatorModule.createMenu` gibt es **nur noch** den `Find`-Fallback ohne `MenuCanvasView`. 2B entfernt ihn.
+- `MenuPanel_(vSplit)` hat weiterhin den `ContentSizeFitter` (Vertical: MinSize). 2B entfernt ihn wie geplant (B-07).
+- `MenuCatalogPreviewModule` erkennt sein Schließen über `menuSelected` (ein anderes Menü ersetzt es) und `menuDeselected`. **Mit mehreren gleichzeitig offenen Menüs stimmt das nicht mehr:** Öffnet sich z. B. die Timeline in `Bottom`, hält das Testmenü sich für geschlossen, obwohl es in `Main` offen bleibt. 2B stellt es deshalb auf `menuClosed` um (siehe 2B).
 
 ---
 
@@ -57,7 +65,7 @@
   - **2D erst nach 2B mergen.** Die Timeline braucht für ihren eigenen Inhalt (`buildCustomContent`) den neuen Hosting-Code aus 2B. Ohne ihn öffnet sie ein leeres Menü.
   - 2C wirkt erst, wenn 2B die Shell instanziiert. Vorher ist es inaktiv.
 - **Prefabs:** 2B legt `MenuFrame` und `MenuShellCanvas` an. 2A und 2C ergänzen dort Komponenten. Die Unity-Arbeit daher in der Reihenfolge **2B → 2A → 2C** erledigen, der Code kann parallel entstehen.
-- **Text-Konflikte:** `UIManager.cs` wird in 2.0 und 2A geändert, an verschiedenen Stellen. `MenuCreatorModule.cs` ändert nur 2B.
+- **Text-Konflikte:** `UIManager.cs` wird in 2.0 und 2A geändert, an verschiedenen Stellen. `MenuCreatorModule.cs` und `MenuCatalogPreviewModule.cs` ändert nur 2B.
 
 ---
 
@@ -394,7 +402,8 @@ Canvases mit `ScaleWithScreenSize` (u. a. `MenuCanvas`, `DialogCanvas`, `TimeLin
 | ″ | **Events:** `menuSelected(tree)` öffnet im Bereich `tree.region` (fehlt der Bereich: `Main` + Warnung). Die bisherige Umschalt-Logik bleibt: Ist der Baum schon offen, wird er geschlossen. `menuSelected(null)` und `menuDeselected` schließen das Menü in `Main`. `menuHideRequested(tree)` schließt den Baum, wo immer er offen ist. |
 | ″ | **Rahmen aufbauen:** Rahmen = `regionView.FramePrefab` oder der Standard-Rahmen. Titel = `caption`. Schließen-Button nur aktiv, wenn `Closable`. Inhalt: Ist `buildCustomContent` gesetzt, wird es mit `ContentRoot.transform` aufgerufen, sonst baut der eigene `MenuElementBuilder` die `Items`. Effektiver Key = `key`, sonst `caption`. Danach `regionView.AddFrame(frame, key)`, `tree.visible = true`. |
 | ″ | **Scroll:** `MenuFrame` hat einen **festen Scroll-Inhalt**. Bei `scrollable` bleibt Scrollen an, sonst wird `scrollRect.vertical = false` gesetzt und die Scrollbar ausgeblendet (nicht zerstört). Der `ContentRoot` des `MenuCanvasView` zeigt auf diesen Inhalt. Die alte Zuweisung `rect.content = erstes Item` entfällt im Shell-Modus. |
-| ″ | **Entfernt:** der `Find`-Fallback ohne `MenuCanvasView` und alle Style-Zeilen (Titel-Font/Farbe, `Panel_Menu`). Ohne `MenuCanvasView` am Rahmen gibt es eine Warnung, und das Menü öffnet nicht. |
+| ″ | **Entfernt:** der `Find`-Fallback ohne `MenuCanvasView` (die Style-Zeilen sind seit dem Step-1-Abschluss schon weg). Ohne vollständigen `MenuCanvasView` am Rahmen gibt es eine Warnung, und das Menü öffnet nicht. |
+| `Scripts/Debug/MenuCatalogPreviewModule.cs` | Schließ-Erkennung umstellen: `menuSelected` und `menuDeselected` **nicht mehr** abonnieren, stattdessen `manager.menuClosed` und nur reagieren, wenn `menu == m_previewMenu`. `TogglePreview`: zum Schließen `manager.hideMenu(m_previewMenu)`. Zum Öffnen bleibt `manager.hideMenu()` (schließt `Main`), dann `showMenu`. Das Hilfsfeld `m_isOpening` fällt weg. Sonst nichts ändern. |
 
 **Unity-Arbeit (Mensch)**
 
@@ -409,7 +418,7 @@ Canvases mit `ScaleWithScreenSize` (u. a. `MenuCanvas`, `DialogCanvas`, `TimeLin
 - Zwei Menüs mit verschiedenen Bereichen sind gleichzeitig offen.
 - `hideMenu()` schließt nur `Main`.
 - Ohne `MenuShellCanvas` verhält sich alles wie in Step 1.
-- Das Katalog-Testmenü (Step-1-Abschluss T3) funktioniert weiter.
+- Das Katalog-Testmenü funktioniert weiter. Öffnet sich parallel ein Menü in einem anderen Bereich, bleibt der Button hervorgehoben, solange das Testmenü offen ist.
 
 ---
 
@@ -495,13 +504,12 @@ Die internen `Find`- und `GetChild`-Aufrufe der Timeline bleiben in Step 2 (Back
 
 | Schritt | PT |
 |---|---|
-| Vorab V1–V4 | 0,5 |
 | 2.0 Vertrag | 0,5–1 |
 | 2A Skalierung | 1,5–2 |
 | 2B Hosting | 4–5 |
 | 2C Floating | 3–4 |
 | 2D Timeline | 1–1,5 |
-| **Summe** | **11–14** |
+| **Summe** | **10,5–13,5** |
 
 Das ist mehr als die frühere Schätzung von 9–11 PT, wegen `Top`, der Floating-Regeln und der Timeline.
 
